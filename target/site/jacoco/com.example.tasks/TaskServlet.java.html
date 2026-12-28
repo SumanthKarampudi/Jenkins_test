@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskServlet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">taskboard</a> &gt; <a href="index.source.html" class="el_package">com.example.tasks</a> &gt; <span class="el_source">TaskServlet.java</span></div><h1>TaskServlet.java</h1><pre class="source lang-java linenums">package com.example.tasks;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.stream.Collectors;
+
+@WebServlet(&quot;/api/tasks&quot;)
+<span class="nc" id="L11">public class TaskServlet extends HttpServlet {</span>
+    private static final long serialVersionUID = 1L;
+<span class="nc" id="L13">    private final transient TaskStore store = new TaskStore();</span>
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
+<span class="nc" id="L17">        res.setContentType(&quot;application/json&quot;);</span>
+<span class="nc" id="L18">        res.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="nc" id="L19">        res.getWriter().write(store.all().stream().map(TaskServlet::toJson)</span>
+<span class="nc" id="L20">                .collect(Collectors.joining(&quot;,&quot;, &quot;[&quot;, &quot;]&quot;)));</span>
+<span class="nc" id="L21">    }</span>
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        if (!trusted(req, res)) {</span>
+<span class="nc" id="L26">            return;</span>
+        }
+        try {
+<span class="nc" id="L29">            req.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="nc" id="L30">            store.add(req.getParameter(&quot;title&quot;));</span>
+<span class="nc" id="L31">            res.setStatus(HttpServletResponse.SC_CREATED);</span>
+<span class="nc" id="L32">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L33">            res.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());</span>
+<span class="nc" id="L34">        }</span>
+<span class="nc" id="L35">    }</span>
+
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse res) throws IOException {
+<span class="nc" id="L39">        change(req, res, false);</span>
+<span class="nc" id="L40">    }</span>
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse res) throws IOException {
+<span class="nc" id="L44">        change(req, res, true);</span>
+<span class="nc" id="L45">    }</span>
+
+    private void change(HttpServletRequest req, HttpServletResponse res, boolean remove) throws IOException {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (!trusted(req, res)) {</span>
+<span class="nc" id="L49">            return;</span>
+        }
+        try {
+<span class="nc" id="L52">            long id = Long.parseLong(req.getParameter(&quot;id&quot;));</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            boolean found = remove ? store.delete(id) : store.toggle(id);</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">            res.setStatus(found ? HttpServletResponse.SC_NO_CONTENT : HttpServletResponse.SC_NOT_FOUND);</span>
+<span class="nc" id="L55">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L56">            res.sendError(HttpServletResponse.SC_BAD_REQUEST, &quot;Invalid id&quot;);</span>
+<span class="nc" id="L57">        }</span>
+<span class="nc" id="L58">    }</span>
+
+    /** Other websites cannot send this custom header without CORS approval (CSRF guard). */
+    private boolean trusted(HttpServletRequest req, HttpServletResponse res) throws IOException {
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (&quot;taskboard&quot;.equals(req.getHeader(&quot;X-Requested-With&quot;))) {</span>
+<span class="nc" id="L63">            return true;</span>
+        }
+<span class="nc" id="L65">        res.sendError(HttpServletResponse.SC_FORBIDDEN);</span>
+<span class="nc" id="L66">        return false;</span>
+    }
+
+    static String toJson(Task t) {
+<span class="nc" id="L70">        return &quot;{\&quot;id\&quot;:&quot; + t.id() + &quot;,\&quot;title\&quot;:\&quot;&quot; + escape(t.title()) + &quot;\&quot;,\&quot;done\&quot;:&quot; + t.done() + &quot;}&quot;;</span>
+    }
+
+    static String escape(String s) {
+<span class="fc" id="L74">        StringBuilder out = new StringBuilder();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        for (char c : s.toCharArray()) {</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">            if (c == '&quot;' || c == '\\') {</span>
+<span class="fc" id="L77">                out.append('\\').append(c);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            } else if (c &lt; 0x20) {</span>
+<span class="fc" id="L79">                out.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
+            } else {
+<span class="fc" id="L81">                out.append(c);</span>
+            }
+        }
+<span class="fc" id="L84">        return out.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

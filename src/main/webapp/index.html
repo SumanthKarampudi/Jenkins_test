@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taskboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Taskboard</h1>
+      <p id="count"></p>
+    </div>
+    <div id="ring" role="img"><b id="percent">0%</b></div>
+    <button type="button" id="theme">Switch theme</button>
+  </header>
+  <main>
+    <form id="form">
+      <input id="title" maxlength="120" required placeholder="What needs doing?" aria-label="New task">
+      <button type="submit">Add task</button>
+    </form>
+    <div class="tools">
+      <button type="button" class="chip">Write unit tests</button>
+      <button type="button" class="chip">Fix Sonar issues</button>
+      <button type="button" class="chip">Redeploy the WAR</button>
+      <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
+    </div>
+    <p id="message" role="alert"></p>
+    <div class="board">
+      <section data-done="false"><h2>To do</h2><ul id="open"></ul></section>
+      <section data-done="true"><h2>Done</h2><ul id="done"></ul></section>
+    </div>
+  </main>
+  <div id="toast" role="status" hidden><span></span> <button type="button">Undo</button></div>
+  <script src="app.js"></script>
+</body>
+</html>

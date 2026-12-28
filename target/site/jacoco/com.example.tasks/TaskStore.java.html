@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TaskStore.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">taskboard</a> &gt; <a href="index.source.html" class="el_package">com.example.tasks</a> &gt; <span class="el_source">TaskStore.java</span></div><h1>TaskStore.java</h1><pre class="source lang-java linenums">package com.example.tasks;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Thread-safe in-memory storage. Data is lost when Tomcat restarts. */
+<span class="fc" id="L9">public class TaskStore {</span>
+    static final int MAX_TITLE = 120;
+    static final int MAX_TASKS = 500;
+<span class="fc" id="L12">    private final Map&lt;Long, Task&gt; tasks = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L13">    private long nextId = 1;</span>
+
+    public synchronized List&lt;Task&gt; all() {
+<span class="fc" id="L16">        return new ArrayList&lt;&gt;(tasks.values());</span>
+    }
+
+    public synchronized Task add(String title) {
+<span class="fc bfc" id="L20" title="All 6 branches covered.">        if (title == null || title.isBlank() || title.length() &gt; MAX_TITLE) {</span>
+<span class="fc" id="L21">            throw new IllegalArgumentException(&quot;Title must be 1 to 120 characters&quot;);</span>
+        }
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">        if (tasks.size() &gt;= MAX_TASKS) {</span>
+<span class="nc" id="L24">            throw new IllegalArgumentException(&quot;The list is full&quot;);</span>
+        }
+<span class="fc" id="L26">        Task task = new Task(nextId++, title.strip(), false);</span>
+<span class="fc" id="L27">        tasks.put(task.id(), task);</span>
+<span class="fc" id="L28">        return task;</span>
+    }
+
+    public synchronized boolean toggle(long id) {
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">        return tasks.computeIfPresent(id, (k, t) -&gt; new Task(k, t.title(), !t.done())) != null;</span>
+    }
+
+    public synchronized boolean delete(long id) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        return tasks.remove(id) != null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
