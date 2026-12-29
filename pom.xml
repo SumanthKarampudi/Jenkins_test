@@ -2,55 +2,67 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.example</groupId>
   <artifactId>taskboard</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <packaging>war</packaging>
+
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <sonar.host.url>http://15.135.237.182:9000/</sonar.host.url>
-	  <sonar.login>sqa_d2bd11d88ab5381f02dc688626fefed97265c693</sonar.login>
   </properties>
-
 
   <dependencies>
     <dependency>
-      <groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId>
-      <version>6.0.0</version><scope>provided</scope>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.0.0</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
-      <groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId>
-      <version>5.10.2</version><scope>test</scope>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
-
-     <distributionManagement>  
-	<repository>
-		<id>nexus</id>
-		<name>Sumanth_Release_Repo</name>
-		<url>http://3.26.255.159:8081/repository/Sumanth_Release_Repo/</url>
-	</repository>
-	
-	<snapshotRepository>
-		<id>nexus</id>
-		<name>Sumanth_Snapshot_Repo</name>
-		<url>http://3.26.255.159:8081/repository/Sumanth_Snapshot_Repo//</url>
-	</snapshotRepository>	
-</distributionManagement>
 
   <build>
     <finalName>taskboard</finalName>
     <plugins>
-      <plugin><artifactId>maven-war-plugin</artifactId><version>3.4.0</version>
-		<plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
-        <configuration><failOnMissingWebXml>false</failOnMissingWebXml></configuration></plugin>
-      <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.2.5</version></plugin>
-      <plugin><groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>0.8.12</version>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+        <configuration>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.12</version>
         <executions>
-          <execution><goals><goal>prepare-agent</goal></goals></execution>
-          <execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
-        </executions></plugin>
-      <plugin><groupId>org.sonarsource.scanner.maven</groupId><artifactId>sonar-maven-plugin</artifactId>
-        <version>4.0.0.4121</version></plugin>
+          <execution>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>4.0.0.4121</version>
+      </plugin>
     </plugins>
   </build>
 </project>
